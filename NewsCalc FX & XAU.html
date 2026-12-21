@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsCalc FX &amp; XAU — Terminal Kalkulator Berita Ekonomi</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & THEME (LIGHT / DARK)
+       ===================================================================== */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.1);
+      --accent-border: rgba(2, 132, 199, 0.45);
+
+      --buy: #059669;
+      --buy-bg: rgba(5, 150, 105, 0.12);
+      --buy-border: rgba(5, 150, 105, 0.4);
+
+      --sell: #dc2626;
+      --sell-bg: rgba(220, 38, 38, 0.12);
+      --sell-border: rgba(220, 38, 38, 0.4);
+
+      --wait: #d97706;
+      --wait-bg: rgba(217, 119, 6, 0.12);
+      --wait-border: rgba(217, 119, 6, 0.4);
+
+      --high: #dc2626;
+      --med: #d97706;
+      --low: #0284c7;
+
+      --gold: #b45309;
+      --gold-bg: rgba(245, 158, 11, 0.12);
+      --gold-border: rgba(245, 158, 11, 0.4);
+
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html.dark {
+      --bg: #080c14;
+      --surface: #0f1623;
+      --surface-2: #151e2e;
+      --surface-3: #1c283d;
+      --border: #243247;
+      --border-strong: #374a67;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.12);
+      --accent-border: rgba(56, 189, 248, 0.5);
+
+      --buy: #10b981;
+      --buy-bg: rgba(16, 185, 129, 0.14);
+      --buy-border: rgba(16, 185, 129, 0.42);
+
+      --sell: #f87171;
+      --sell-bg: rgba(239, 68, 68, 0.14);
+      --sell-border: rgba(239, 68, 68, 0.42);
+
+      --wait: #fbbf24;
+      --wait-bg: rgba(245, 158, 11, 0.14);
+      --wait-border: rgba(245, 158, 11, 0.42);
+
+      --high: #f87171;
+      --med: #fbbf24;
+      --low: #38bdf8;
+
+      --gold: #fbbf24;
+      --gold-bg: rgba(245, 158, 11, 0.12);
+      --gold-border: rgba(245, 158, 11, 0.4);
+
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =====================================================================
+       RESET & BASE
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .num-right { text-align: right; }
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 16px 40px;
+    }
+
+    /* =====================================================================
+       TOPBAR
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .pill-order-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       BUTTONS, INPUTS, SELECTS
+       ===================================================================== */
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { font-size: 11px; padding: 5px 9px; }
+    .btn-xs { font-size: 11px; padding: 3px 7px; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #08121e;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    html:not(.dark) .btn-primary { color: #ffffff; }
+    .btn-buy {
+      background: var(--buy);
+      border-color: var(--buy);
+      color: #ffffff;
+    }
+    .btn-sell {
+      background: var(--sell);
+      border-color: var(--sell);
+      color: #ffffff;
+    }
+    .btn-danger {
+      background: var(--sell-bg);
+      border-color: var(--sell-border);
+      color: var(--sell);
+    }
+    .btn-danger:hover { filter: brightness(1.06); }
+
+    .input, .select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-bg);
+    }
+    .input-actual-box {
+      background: var(--accent-bg);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .input-std-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .input-hero {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      text-align: right;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      width: 100%;
+    }
+    .input-hero:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    .input-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      text-align: right;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      width: 100%;
+    }
+    .input-num:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* =====================================================================
+       TABS
+       ===================================================================== */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 14px 0 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       LAYOUT & PANELS
+       ===================================================================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .grid-afp {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .grid-afp { grid-template-columns: 1fr; }
+    }
+
+    .grid-quick-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1060px) {
+      .grid-quick-main { grid-template-columns: 1.05fr 0.95fr; }
+    }
+
+    .grid-toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 900px) {
+      .grid-toolbar { grid-template-columns: 1fr 220px 1.3fr; align-items: end; }
+    }
+
+    .grid-lot {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .grid-lot { grid-template-columns: 440px 1fr; align-items: start; }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* =====================================================================
+       BADGES & CHIPS
+       ===================================================================== */
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .badge-high { background: var(--sell-bg); color: var(--high); border-color: var(--sell-border); }
+    .badge-medium { background: var(--wait-bg); color: var(--med); border-color: var(--wait-border); }
+    .badge-low { background: var(--accent-bg); color: var(--low); border-color: var(--accent-border); }
+    .badge-buy { background: var(--buy-bg); color: var(--buy); border-color: var(--buy-border); }
+    .badge-sell { background: var(--sell-bg); color: var(--sell); border-color: var(--sell-border); }
+    .badge-wait { background: var(--wait-bg); color: var(--wait); border-color: var(--wait-border); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+    .badge-gold { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-border); }
+    .badge-neutral { background: var(--surface-3); color: var(--text-muted); border-color: var(--border); }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #08121e; }
+    html:not(.dark) .chip.active { color: #ffffff; }
+    .chip.active-high { background: var(--sell); border-color: var(--sell); color: #ffffff; }
+    .chip.active-medium { background: var(--wait); border-color: var(--wait); color: #0f172a; }
+    .chip.active-low { background: var(--low); border-color: var(--low); color: #ffffff; }
+
+    /* =====================================================================
+       SIGNAL BANNER
+       ===================================================================== */
+    .signal-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: var(--surface-2);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .signal-card.sig-buy { background: var(--buy-bg); border-color: var(--buy-border); }
+    .signal-card.sig-sell { background: var(--sell-bg); border-color: var(--sell-border); }
+    .signal-card.sig-wait { background: var(--wait-bg); border-color: var(--wait-border); }
+
+    .verdict-text {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    @media (max-width: 640px) { .verdict-text { font-size: 28px; } }
+    .text-buy { color: var(--buy); }
+    .text-sell { color: var(--sell); }
+    .text-wait { color: var(--wait); }
+    .text-accent { color: var(--accent); }
+    .text-gold { color: var(--gold); }
+    .text-muted { color: var(--text-muted); }
+
+    .meter-bar {
+      position: relative;
+      height: 10px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--sell) 0%, var(--surface-3) 50%, var(--buy) 100%);
+      margin: 10px 0 6px;
+    }
+    .meter-mid {
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--text);
+      opacity: 0.45;
+      transform: translateX(-50%);
+    }
+    .meter-pin {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--text);
+      transform: translate(-50%, -50%);
+      transition: left 0.2s ease;
+    }
+
+    /* SLIDER */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       TABLES
+       ===================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      text-align: left;
+    }
+    th.col-actual {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+    }
+    th.num-right, td.num-right { text-align: right; }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    td.col-actual {
+      background: var(--accent-bg);
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.row-active {
+      background: var(--accent-bg);
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* =====================================================================
+       MINI INSTRUMENT GRID
+       ===================================================================== */
+    .inst-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .inst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .inst-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      background: var(--surface-2);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .inst-card:hover { border-color: var(--border-strong); }
+    .inst-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--accent-bg);
+    }
+    .inst-sym {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .inst-sig {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    /* =====================================================================
+       MULTI-NEWS CONFLUENCE BAR & ALERT
+       ===================================================================== */
+    .tug-bar {
+      display: flex;
+      height: 14px;
+      width: 100%;
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+    }
+    .tug-bear { background: var(--sell); transition: width 0.25s; }
+    .tug-bull { background: var(--buy); transition: width 0.25s; }
+
+    .conflict-banner {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--wait-border);
+      background: var(--wait-bg);
+      color: var(--wait);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       PRICE LADDER (VERTICAL PROPORTIONAL)
+       ===================================================================== */
+    .ladder-wrap {
+      position: relative;
+      height: 310px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      padding: 20px 16px;
+      overflow: hidden;
+    }
+    .ladder-axis {
+      position: absolute;
+      left: 28px;
+      top: 20px;
+      bottom: 20px;
+      width: 3px;
+      background: var(--border-strong);
+      border-radius: 2px;
+    }
+    .ladder-line {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(-50%);
+      transition: top 0.2s ease;
+    }
+    .ladder-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      margin-left: 7px;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .ladder-rule {
+      flex: 1;
+      height: 1px;
+      border-top: 1.5px dashed currentColor;
+      opacity: 0.65;
+    }
+    .ladder-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      background: var(--surface);
+      white-space: nowrap;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* SEGMENTED TOGGLE */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .seg-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 16px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">FX</div>
+        <div>
+          <div class="brand-name">
+            NewsCalc FX &amp; XAU
+            <span class="pill-order-tag">ACTUAL | FORECAST | PREVIOUS</span>
+          </div>
+          <div class="brand-sub">Kalkulator sinyal berita ekonomi Forex &amp; Komoditas Emas — Mandiri Offline</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" id="themeToggle" class="btn btn-sm">Mode Terang</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- NAVIGASI 4 TAB -->
+    <nav class="nav-tabs" aria-label="Navigasi Utama">
+      <button type="button" class="nav-tab active" data-tab="quick">1. Input &amp; Sinyal Cepat</button>
+      <button type="button" class="nav-tab" data-tab="multi">2. Multi-News (Paket Rilis)<span class="tab-count" id="badgeMultiCount">3</span></button>
+      <button type="button" class="nav-tab" data-tab="lot">3. Kalkulator Lot, R:R &amp; Fibonacci</button>
+      <button type="button" class="nav-tab" data-tab="history">4. Riwayat Simulasi<span class="tab-count" id="badgeHistoryCount">0</span></button>
+    </nav>
+
+    <!-- =================================================================
+         TAB 1: INPUT & SINYAL CEPAT
+         ================================================================= -->
+    <section id="tab-quick" class="tab-pane stack">
+      <!-- Toolbar Filter & Pemilihan Berita -->
+      <div class="panel stack-sm">
+        <div class="grid-toolbar">
+          <div class="field">
+            <span class="label">Filter Impact</span>
+            <div class="chip-group" id="impactFilterGroup">
+              <button type="button" class="chip active" data-impact="All">Semua</button>
+              <button type="button" class="chip" data-impact="High">High</button>
+              <button type="button" class="chip" data-impact="Medium">Medium</button>
+              <button type="button" class="chip" data-impact="Low">Low</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="instSelect">Fokus Instrumen</label>
+            <select id="instSelect" class="select mono">
+              <optgroup label="Komoditas">
+                <option value="XAUUSD">XAUUSD (Gold)</option>
+              </optgroup>
+              <optgroup label="Forex Major &amp; Indeks">
+                <option value="EURUSD">EURUSD</option>
+                <option value="GBPUSD">GBPUSD</option>
+                <option value="USDJPY">USDJPY</option>
+                <option value="USDCHF">USDCHF</option>
+                <option value="AUDUSD">AUDUSD</option>
+                <option value="NZDUSD">NZDUSD</option>
+                <option value="USDCAD">USDCAD</option>
+                <option value="DXY">DXY</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="newsSelect">Pilih Berita Ekonomi</label>
+            <select id="newsSelect" class="select"></select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:4px;">
+          <span class="label">Berita Populer (Klik Langsung Pilih)</span>
+          <div class="chip-group" id="popularChips">
+            <button type="button" class="chip" data-id="nfp">NFP</button>
+            <button type="button" class="chip" data-id="cpi-yoy">CPI YoY</button>
+            <button type="button" class="chip" data-id="core-cpi-mom">Core CPI MoM</button>
+            <button type="button" class="chip" data-id="ppi-mom">PPI MoM</button>
+            <button type="button" class="chip" data-id="core-ppi-mom">Core PPI MoM</button>
+            <button type="button" class="chip" data-id="fomc">FOMC Rate</button>
+            <button type="button" class="chip" data-id="core-pce">Core PCE</button>
+            <button type="button" class="chip" data-id="unemp">Unemployment Rate</button>
+            <button type="button" class="chip" data-id="claims">Initial Jobless Claims</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL INPUT LANGSUNG: ACTUAL (KIRI) | FORECAST (TENGAH) | PREVIOUS (KANAN) -->
+      <div class="panel stack-sm">
+        <div class="panel-header">
+          <div class="row">
+            <span class="panel-title">Input Data Rilis (Urutan Wajib: Actual | Forecast | Previous)</span>
+            <span id="activeImpactBadge" class="badge badge-high">HIGH</span>
+            <span id="activeLogicBadge" class="badge badge-neutral">Normal</span>
+          </div>
+          <div class="row">
+            <span id="activeUnitBadge" class="badge badge-accent">Satuan: K</span>
+            <button type="button" id="btnResetDefault" class="btn btn-sm">Reset Default</button>
+            <button type="button" id="btnSaveHistory" class="btn btn-sm btn-primary">Simpan ke Riwayat</button>
+          </div>
+        </div>
+
+        <div class="grid-afp">
+          <!-- KOLOM 1 (KIRI): ACTUAL -->
+          <div class="input-actual-box stack-sm">
+            <div class="row-between">
+              <label class="label" for="inpActual" style="color:var(--accent);">ACTUAL</label>
+              <span class="badge badge-accent">Data Rilis</span>
+            </div>
+            <div class="row" style="flex-wrap:nowrap;">
+              <input id="inpActual" type="number" step="any" tabindex="1" class="input-hero" aria-label="Actual" />
+              <span id="unitActual" class="mono text-accent" style="font-weight:800;min-width:28px;text-align:center;">K</span>
+            </div>
+          </div>
+
+          <!-- KOLOM 2 (TENGAH): FORECAST -->
+          <div class="input-std-box stack-sm">
+            <div class="row-between">
+              <label class="label" for="inpForecast">FORECAST</label>
+              <span class="badge badge-neutral">Konsensus</span>
+            </div>
+            <div class="row" style="flex-wrap:nowrap;">
+              <input id="inpForecast" type="number" step="any" tabindex="2" class="input-num" aria-label="Forecast" />
+              <span id="unitForecast" class="mono text-muted" style="font-weight:700;min-width:28px;text-align:center;">K</span>
+            </div>
+          </div>
+
+          <!-- KOLOM 3 (KANAN): PREVIOUS -->
+          <div class="input-std-box stack-sm">
+            <div class="row-between">
+              <label class="label" for="inpPrevious">PREVIOUS</label>
+              <span class="badge badge-neutral">Sebelumnya</span>
+            </div>
+            <div class="row" style="flex-wrap:nowrap;">
+              <input id="inpPrevious" type="number" step="any" tabindex="3" class="input-num" aria-label="Previous" />
+              <span id="unitPrevious" class="mono text-muted" style="font-weight:700;min-width:28px;text-align:center;">K</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slider Simulasi Real-Time Actual -->
+        <div class="stack-sm" style="margin-top:4px;">
+          <div class="row-between" style="font-size:11px;">
+            <span class="label">Slider Simulasi Actual</span>
+            <span id="sliderRangeText" class="mono text-muted"></span>
+          </div>
+          <input id="actualSlider" type="range" />
+        </div>
+
+        <!-- Tombol Skenario Instan -->
+        <div class="row" style="margin-top:2px;">
+          <span class="label" style="margin-right:4px;">Skenario Instan:</span>
+          <button type="button" class="btn btn-xs sc-btn" data-sc="far-above">Jauh Lebih Tinggi</button>
+          <button type="button" class="btn btn-xs sc-btn" data-sc="above">Di Atas Forecast</button>
+          <button type="button" class="btn btn-xs sc-btn" data-sc="inline">Sesuai Forecast</button>
+          <button type="button" class="btn btn-xs sc-btn" data-sc="below">Di Bawah Forecast</button>
+          <button type="button" class="btn btn-xs sc-btn" data-sc="far-below">Jauh Lebih Rendah</button>
+        </div>
+      </div>
+
+      <!-- HASIL KEPUTUSAN SINYAL + MATRIKS ATURAN -->
+      <div class="grid-quick-main">
+        <!-- Kiri: Signal Banner & Grid Semua Instrumen -->
+        <div class="stack">
+          <div id="signalCard" class="signal-card sig-wait">
+            <div class="row-between" style="margin-bottom:8px;">
+              <div class="row">
+                <span id="sigInstBadge" class="badge badge-gold">XAUUSD</span>
+                <span id="sigNewsTitle" style="font-weight:700;font-size:13px;">Non-Farm Payrolls (NFP)</span>
+              </div>
+              <span id="sigUsdDirBadge" class="badge badge-neutral">USD Netral</span>
+            </div>
+
+            <div class="row-between" style="align-items:flex-end;">
+              <div>
+                <div class="label">Keputusan Sinyal</div>
+                <div id="sigVerdict" class="verdict-text text-wait">WAIT</div>
+              </div>
+              <div class="num-right">
+                <div class="label">Skor Dampak USD</div>
+                <div id="sigUsdScore" class="mono" style="font-size:28px;font-weight:900;">0</div>
+              </div>
+            </div>
+
+            <div class="meter-bar">
+              <div class="meter-mid"></div>
+              <div id="sigMeterPin" class="meter-pin" style="left:50%;"></div>
+            </div>
+            <div class="row-between mono text-muted" style="font-size:10px;margin-bottom:12px;">
+              <span>-100 BEARISH USD</span>
+              <span>0 NETRAL</span>
+              <span>+100 BULLISH USD</span>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:12px;">
+              <div class="metric-box">
+                <div class="label">Actual vs Forecast</div>
+                <div id="sigDevFc" class="metric-val" style="font-size:15px;">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="label">Actual vs Previous</div>
+                <div id="sigDevPrev" class="metric-val" style="font-size:15px;">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="label">Arah Instrumen</div>
+                <div id="sigInstDir" class="metric-val" style="font-size:15px;">WAIT</div>
+              </div>
+            </div>
+
+            <p id="sigExplain" style="font-size:12.5px;line-height:1.5;margin-bottom:12px;"></p>
+
+            <div class="row">
+              <button type="button" id="btnToLotTab" class="btn btn-primary btn-sm">Hitung Lot &amp; Fibonacci dari Sinyal Ini</button>
+            </div>
+          </div>
+
+          <!-- Grid Arah Semua Instrumen -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Arah Semua Instrumen (Live)</span>
+              <span class="text-muted" style="font-size:11px;">Klik kartu untuk ubah fokus</span>
+            </div>
+            <div id="allInstGrid" class="inst-grid"></div>
+          </div>
+        </div>
+
+        <!-- Kanan: Tabel Logika Aturan "Jika Data Gini -> Maka Buy/Sell" -->
+        <div class="panel stack-sm">
+          <div class="panel-header">
+            <span class="panel-title">Aturan Logika: Jika Data Gini &rarr; Maka Buy / Sell</span>
+            <span id="matrixFcLabel" class="mono text-muted" style="font-size:11px;"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kondisi Angka Actual</th>
+                  <th>Efek ke USD</th>
+                  <th id="matrixInstHead">Aksi XAUUSD</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+          <div id="indicatorNoteBox" class="metric-box text-muted" style="font-size:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: MULTI-NEWS (PAKET RILIS)
+         ================================================================= -->
+    <section id="tab-multi" class="tab-pane hidden stack">
+      <div class="panel row-between">
+        <div class="stack-sm" style="gap:6px;">
+          <span class="panel-title">Preset Paket Rilis Bersamaan</span>
+          <div class="chip-group">
+            <button type="button" class="btn btn-sm bundle-btn" data-bundle="nfp">Paket NFP (3 Data)</button>
+            <button type="button" class="btn btn-sm bundle-btn" data-bundle="cpi">Paket CPI (3 Data)</button>
+            <button type="button" class="btn btn-sm bundle-btn" data-bundle="ppi">Paket PPI (2 Data)</button>
+            <button type="button" class="btn btn-sm bundle-btn" data-bundle="fomc-claims">Paket FOMC &amp; Klaim</button>
+          </div>
+        </div>
+        <div class="field" style="min-width:190px;">
+          <label class="label" for="multiTargetSelect">Instrumen Fokus Konfluensi</label>
+          <select id="multiTargetSelect" class="select mono">
+            <option value="XAUUSD">XAUUSD (Gold)</option>
+            <option value="EURUSD">EURUSD</option>
+            <option value="GBPUSD">GBPUSD</option>
+            <option value="USDJPY">USDJPY</option>
+            <option value="USDCHF">USDCHF</option>
+            <option value="AUDUSD">AUDUSD</option>
+            <option value="NZDUSD">NZDUSD</option>
+            <option value="USDCAD">USDCAD</option>
+            <option value="DXY">DXY</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Panel Konfluensi Berbobot -->
+      <div class="panel stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="label">Keputusan Gabungan (Berbobot High=3, Medium=2, Low=1)</div>
+            <div id="multiVerdict" class="verdict-text text-wait" style="font-size:26px;">WAIT</div>
+          </div>
+          <div class="num-right">
+            <div class="label">Skor Konfluensi Instrumen</div>
+            <div id="multiScore" class="mono" style="font-size:26px;font-weight:900;">0</div>
+          </div>
+        </div>
+
+        <div id="multiConflictBox" class="conflict-banner hidden">
+          Peringatan: Terdeteksi sinyal bentrok / konflik antara rilis High atau Medium dengan arah USD berlawanan. Waspadai pergerakan dua arah (whipsaw).
+        </div>
+
+        <div class="row-between mono" style="font-size:11px;">
+          <span class="text-sell" id="tugBearLabel">Bearish USD: 50%</span>
+          <span class="text-buy" id="tugBullLabel">Bullish USD: 50%</span>
+        </div>
+        <div class="tug-bar">
+          <div id="tugBearBar" class="tug-bear" style="width:50%;"></div>
+          <div id="tugBullBar" class="tug-bull" style="width:50%;"></div>
+        </div>
+      </div>
+
+      <!-- Tabel Baris Multi-News: ACTUAL | FORECAST | PREVIOUS -->
+      <div class="panel stack-sm">
+        <div class="panel-header">
+          <span class="panel-title">Daftar Rilis (Urutan: Actual | Forecast | Previous)</span>
+          <div class="row">
+            <select id="multiAddSelect" class="select" style="width:240px;"></select>
+            <button type="button" id="btnMultiAdd" class="btn btn-primary btn-sm">Tambah Baris</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Berita &amp; Impact (Bobot)</th>
+                <th class="col-actual num-right">Actual</th>
+                <th class="num-right">Forecast</th>
+                <th class="num-right">Previous</th>
+                <th>Mini Sinyal</th>
+                <th class="num-right">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="multiBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: KALKULATOR LOT, R:R & FIBONACCI
+         ================================================================= -->
+    <section id="tab-lot" class="tab-pane hidden grid-lot">
+      <!-- Parameter -->
+      <div class="panel stack-sm">
+        <div class="panel-header">
+          <span class="panel-title">Parameter Kalkulator Lot &amp; R:R</span>
+          <button type="button" id="btnSyncFromTab1" class="btn btn-sm">Sinkronkan Arah dari Tab 1</button>
+        </div>
+
+        <div class="seg">
+          <button type="button" class="seg-btn active" data-lotmode="direct">Direct Entry</button>
+          <button type="button" class="seg-btn" data-lotmode="fibo">Retracement Fibonacci</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="label" for="lotInst">Instrumen</label>
+            <select id="lotInst" class="select mono">
+              <option value="XAUUSD">XAUUSD (100 oz)</option>
+              <option value="EURUSD">EURUSD (100K)</option>
+              <option value="GBPUSD">GBPUSD (100K)</option>
+              <option value="USDJPY">USDJPY (100K)</option>
+              <option value="USDCHF">USDCHF (100K)</option>
+              <option value="AUDUSD">AUDUSD (100K)</option>
+              <option value="NZDUSD">NZDUSD (100K)</option>
+              <option value="USDCAD">USDCAD (100K)</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="label">Arah Posisi</span>
+            <div class="grid-2">
+              <button type="button" id="lotDirBuy" class="btn btn-buy">BUY</button>
+              <button type="button" id="lotDirSell" class="btn">SELL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="label" for="lotBalance">Saldo Akun (USD)</label>
+            <input id="lotBalance" type="number" step="any" min="0" value="10000" class="input mono num-right" />
+          </div>
+          <div class="field">
+            <label class="label" for="lotRisk">Risiko (%)</label>
+            <input id="lotRisk" type="number" step="0.1" min="0.1" max="100" value="1" class="input mono num-right" />
+          </div>
+        </div>
+
+        <!-- Direct Entry Inputs -->
+        <div id="directInputs" class="metric-box stack-sm">
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="lotEntry">Harga Entry</label>
+              <input id="lotEntry" type="number" step="any" value="2650.00" class="input mono num-right" />
+            </div>
+            <div class="field">
+              <label class="label" for="lotSlPrice">Harga Stop Loss (SL)</label>
+              <input id="lotSlPrice" type="number" step="any" value="2635.00" class="input mono num-right" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Fibonacci Inputs -->
+        <div id="fiboInputs" class="metric-box stack-sm hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="fiboHigh">Swing High</label>
+              <input id="fiboHigh" type="number" step="any" value="2670.00" class="input mono num-right" />
+            </div>
+            <div class="field">
+              <label class="label" for="fiboLow">Swing Low</label>
+              <input id="fiboLow" type="number" step="any" value="2620.00" class="input mono num-right" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="fiboLevel">Entry di Level Fibo</label>
+              <select id="fiboLevel" class="select mono">
+                <option value="0.5">0.500 (50%)</option>
+                <option value="0.618">0.618 (61.8%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="fiboBuffer">Buffer SL (USD / Pips)</label>
+              <input id="fiboBuffer" type="number" step="any" min="0" value="3" class="input mono num-right" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="lotRR">Rasio Risk : Reward (1 : X)</label>
+          <div class="row">
+            <input id="lotRR" type="number" step="0.1" min="0.1" value="2" class="input mono num-right" style="width:90px;" />
+            <button type="button" class="btn btn-xs rr-btn" data-rr="1">1:1</button>
+            <button type="button" class="btn btn-xs rr-btn" data-rr="1.5">1:1.5</button>
+            <button type="button" class="btn btn-xs rr-btn" data-rr="2">1:2</button>
+            <button type="button" class="btn btn-xs rr-btn" data-rr="3">1:3</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output & Vertical Price Ladder -->
+      <div class="stack">
+        <div class="grid-4">
+          <div class="panel">
+            <div class="label">Standard Lot</div>
+            <div id="outLotStd" class="metric-val text-accent" style="font-size:24px;">0.00</div>
+            <div id="outLotBreakdown" class="mono text-muted" style="font-size:10px;">Mini: 0.00 | Micro: 0.0</div>
+          </div>
+          <div class="panel">
+            <div class="label">Nominal Risiko (SL)</div>
+            <div id="outRiskUsd" class="metric-val text-sell" style="font-size:20px;">$0.00</div>
+            <div id="outSlDist" class="mono text-muted" style="font-size:10px;">0 pips</div>
+          </div>
+          <div class="panel">
+            <div class="label">Potensi Profit (TP)</div>
+            <div id="outProfitUsd" class="metric-val text-buy" style="font-size:20px;">$0.00</div>
+            <div id="outTpDist" class="mono text-muted" style="font-size:10px;">0 pips</div>
+          </div>
+          <div class="panel">
+            <div class="label">Harga TP / Entry</div>
+            <div id="outTpPrice" class="metric-val text-buy" style="font-size:16px;">-</div>
+            <div id="outEntryPrice" class="mono text-accent" style="font-size:11px;">Entry: -</div>
+          </div>
+        </div>
+
+        <div id="fiboSummaryBox" class="panel hidden">
+          <div class="row-between mono" style="font-size:12px;">
+            <span><strong>Level Fibonacci 0.500:</strong> <span id="outFibo50" class="text-gold">-</span></span>
+            <span><strong>Level Fibonacci 0.618:</strong> <span id="outFibo618" class="text-gold">-</span></span>
+          </div>
+        </div>
+
+        <div class="panel stack-sm">
+          <div class="panel-header">
+            <span class="panel-title">Price Ladder Vertikal (Proporsional)</span>
+            <span id="ladderTag" class="badge badge-gold">XAUUSD BUY</span>
+          </div>
+          <div id="ladderCanvas" class="ladder-wrap">
+            <div class="ladder-axis"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: RIWAYAT SIMULASI
+         ================================================================= -->
+    <section id="tab-history" class="tab-pane hidden stack">
+      <div class="panel row-between">
+        <div class="row">
+          <div class="field" style="min-width:150px;">
+            <label class="label" for="histFilterImpact">Filter Impact</label>
+            <select id="histFilterImpact" class="select">
+              <option value="All">Semua Impact</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:160px;">
+            <label class="label" for="histFilterInst">Filter Instrumen</label>
+            <select id="histFilterInst" class="select mono">
+              <option value="All">Semua Instrumen</option>
+              <option value="XAUUSD">XAUUSD</option>
+              <option value="EURUSD">EURUSD</option>
+              <option value="GBPUSD">GBPUSD</option>
+              <option value="USDJPY">USDJPY</option>
+              <option value="USDCHF">USDCHF</option>
+              <option value="AUDUSD">AUDUSD</option>
+              <option value="NZDUSD">NZDUSD</option>
+              <option value="USDCAD">USDCAD</option>
+              <option value="DXY">DXY</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btnClearHistory" class="btn btn-danger btn-sm">Bersihkan Semua</button>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Berita</th>
+                <th>Impact</th>
+                <th class="col-actual num-right">Actual</th>
+                <th class="num-right">Forecast</th>
+                <th class="num-right">Previous</th>
+                <th>Instrumen</th>
+                <th>Sinyal</th>
+                <th class="num-right">Deviasi</th>
+                <th class="num-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <strong>NewsCalc FX &amp; XAU</strong> — Alat bantu simulasi fundamental &amp; manajemen risiko trading. Bukan saran keuangan. Seluruh perhitungan berjalan lokal di browser Anda.
+  </footer>
+
+  <div id="toast" class="toast">Tersimpan</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DATABASE INDIKATOR EKONOMI LENGKAP
+      // logic: 'normal' (Actual > Forecast = Bullish USD)
+      //        'inverse' (Actual < Forecast = Bullish USD)
+      // =========================================================================
+      const INDICATORS = [
+        // HIGH IMPACT (15)
+        { id: 'nfp', name: 'Non-Farm Payrolls (NFP)', impact: 'High', unit: 'K', logic: 'normal', act: 220, fc: 170, prev: 180, neutral: 15, strong: 50 },
+        { id: 'cpi-mom', name: 'CPI MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.4, fc: 0.3, prev: 0.2, neutral: 0.05, strong: 0.15 },
+        { id: 'cpi-yoy', name: 'CPI YoY', impact: 'High', unit: '%', logic: 'normal', act: 2.9, fc: 2.7, prev: 2.7, neutral: 0.1, strong: 0.25 },
+        { id: 'core-cpi-mom', name: 'Core CPI MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.3, fc: 0.2, prev: 0.2, neutral: 0.05, strong: 0.15 },
+        { id: 'core-cpi-yoy', name: 'Core CPI YoY', impact: 'High', unit: '%', logic: 'normal', act: 3.2, fc: 3.0, prev: 3.1, neutral: 0.1, strong: 0.25 },
+        { id: 'fomc', name: 'FOMC Rate Decision', impact: 'High', unit: '%', logic: 'normal', act: 4.50, fc: 4.50, prev: 4.50, neutral: 0.01, strong: 0.25, note: 'Jika suku bunga sesuai ekspektasi, arah utama biasanya ditentukan oleh pernyataan hawkish atau dovish pada konferensi pers.' },
+        { id: 'ppi-mom', name: 'PPI MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.4, fc: 0.2, prev: 0.2, neutral: 0.1, strong: 0.25 },
+        { id: 'core-ppi-mom', name: 'Core PPI MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.3, fc: 0.2, prev: 0.2, neutral: 0.08, strong: 0.2 },
+        { id: 'core-pce', name: 'Core PCE Price Index MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.3, fc: 0.2, prev: 0.2, neutral: 0.05, strong: 0.15 },
+        { id: 'retail-sales', name: 'Retail Sales MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.6, fc: 0.3, prev: 0.4, neutral: 0.1, strong: 0.3 },
+        { id: 'unemp', name: 'Unemployment Rate', impact: 'High', unit: '%', logic: 'inverse', act: 4.3, fc: 4.1, prev: 4.1, neutral: 0.05, strong: 0.2 },
+        { id: 'ahe-mom', name: 'Average Hourly Earnings MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.4, fc: 0.3, prev: 0.3, neutral: 0.05, strong: 0.15 },
+        { id: 'ism-mfg', name: 'ISM Manufacturing PMI', impact: 'High', unit: 'pts', logic: 'normal', act: 51.2, fc: 50.0, prev: 49.5, neutral: 0.4, strong: 1.2 },
+        { id: 'ism-svc', name: 'ISM Services PMI', impact: 'High', unit: 'pts', logic: 'normal', act: 53.6, fc: 52.3, prev: 52.0, neutral: 0.4, strong: 1.2 },
+        { id: 'gdp', name: 'Advance GDP QoQ', impact: 'High', unit: '%', logic: 'normal', act: 2.6, fc: 2.1, prev: 2.3, neutral: 0.2, strong: 0.5 },
+
+        // MEDIUM IMPACT (9)
+        { id: 'adp', name: 'ADP Non-Farm Employment', impact: 'Medium', unit: 'K', logic: 'normal', act: 175, fc: 145, prev: 150, neutral: 15, strong: 40 },
+        { id: 'claims', name: 'Initial Jobless Claims', impact: 'Medium', unit: 'K', logic: 'inverse', act: 205, fc: 222, prev: 220, neutral: 8, strong: 20 },
+        { id: 'jolts', name: 'JOLTS Job Openings', impact: 'Medium', unit: 'M', logic: 'normal', act: 7.9, fc: 7.5, prev: 7.6, neutral: 0.15, strong: 0.4 },
+        { id: 'core-retail', name: 'Core Retail Sales MoM', impact: 'Medium', unit: '%', logic: 'normal', act: 0.5, fc: 0.3, prev: 0.2, neutral: 0.1, strong: 0.3 },
+        { id: 'cb-conf', name: 'CB Consumer Confidence', impact: 'Medium', unit: 'pts', logic: 'normal', act: 106.5, fc: 103.0, prev: 102.0, neutral: 1.5, strong: 4.0 },
+        { id: 'uom-sent', name: 'UoM Consumer Sentiment', impact: 'Medium', unit: 'pts', logic: 'normal', act: 71.0, fc: 68.5, prev: 68.0, neutral: 1.2, strong: 3.0 },
+        { id: 'durable', name: 'Durable Goods Orders MoM', impact: 'Medium', unit: '%', logic: 'normal', act: 0.9, fc: 0.3, prev: 0.5, neutral: 0.2, strong: 0.6 },
+        { id: 'existing-home', name: 'Existing Home Sales', impact: 'Medium', unit: 'M', logic: 'normal', act: 4.2, fc: 4.05, prev: 4.0, neutral: 0.08, strong: 0.2 },
+        { id: 'new-home', name: 'New Home Sales', impact: 'Medium', unit: 'K', logic: 'normal', act: 690, fc: 660, prev: 650, neutral: 15, strong: 40 },
+
+        // LOW IMPACT (5)
+        { id: 'housing-starts', name: 'Housing Starts', impact: 'Low', unit: 'M', logic: 'normal', act: 1.42, fc: 1.36, prev: 1.35, neutral: 0.03, strong: 0.08 },
+        { id: 'building-permits', name: 'Building Permits', impact: 'Low', unit: 'M', logic: 'normal', act: 1.50, fc: 1.46, prev: 1.45, neutral: 0.02, strong: 0.06 },
+        { id: 'factory-orders', name: 'Factory Orders', impact: 'Low', unit: '%', logic: 'normal', act: 0.6, fc: 0.3, prev: 0.2, neutral: 0.15, strong: 0.4 },
+        { id: 'trade-balance', name: 'Trade Balance', impact: 'Low', unit: 'B', logic: 'normal', act: -68.0, fc: -72.0, prev: -73.5, neutral: 1.5, strong: 4.0 },
+        { id: 'wholesale', name: 'Wholesale Inventories', impact: 'Low', unit: '%', logic: 'normal', act: 0.3, fc: 0.1, prev: 0.1, neutral: 0.1, strong: 0.3 }
+      ];
+
+      // =========================================================================
+      // 2. INSTRUMEN & KORELASI USD
+      // usdRel = -1: USD-quote (XAUUSD, EURUSD, dll) -> USD kuat = SELL
+      // usdRel = +1: USD-base (USDJPY, USDCHF, USDCAD, DXY) -> USD kuat = BUY
+      // =========================================================================
+      const INSTRUMENTS = {
+        XAUUSD: { sym: 'XAUUSD', label: 'Gold', usdRel: -1, isGold: true, pipSize: 0.1, dec: 2, ref: 2650.00 },
+        EURUSD: { sym: 'EURUSD', label: 'EUR/USD', usdRel: -1, isGold: false, pipSize: 0.0001, dec: 4, ref: 1.0800 },
+        GBPUSD: { sym: 'GBPUSD', label: 'GBP/USD', usdRel: -1, isGold: false, pipSize: 0.0001, dec: 4, ref: 1.2700 },
+        USDJPY: { sym: 'USDJPY', label: 'USD/JPY', usdRel: 1, isGold: false, pipSize: 0.01, dec: 2, ref: 152.00 },
+        USDCHF: { sym: 'USDCHF', label: 'USD/CHF', usdRel: 1, isGold: false, pipSize: 0.0001, dec: 4, ref: 0.8800 },
+        AUDUSD: { sym: 'AUDUSD', label: 'AUD/USD', usdRel: -1, isGold: false, pipSize: 0.0001, dec: 4, ref: 0.6600 },
+        NZDUSD: { sym: 'NZDUSD', label: 'NZD/USD', usdRel: -1, isGold: false, pipSize: 0.0001, dec: 4, ref: 0.6000 },
+        USDCAD: { sym: 'USDCAD', label: 'USD/CAD', usdRel: 1, isGold: false, pipSize: 0.0001, dec: 4, ref: 1.3800 },
+        DXY:    { sym: 'DXY',    label: 'USD Index', usdRel: 1, isGold: false, pipSize: 0.01, dec: 2, ref: 104.50 }
+      };
+      const INST_ORDER = ['XAUUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD', 'DXY'];
+      const IMPACT_WEIGHT = { High: 3, Medium: 2, Low: 1 };
+      const LS_HISTORY = 'newscalc_fx_xau_history_v3';
+      const LS_THEME = 'newscalc_fx_xau_theme_v3';
+
+      // =========================================================================
+      // 3. STATE APLIKASI
+      // =========================================================================
+      let state = {
+        theme: localStorage.getItem(LS_THEME) || 'dark',
+        activeTab: 'quick',
+        impactFilter: 'All',
+        selectedId: 'nfp',
+        selectedInst: 'XAUUSD',
+        act: 220,
+        fc: 170,
+        prev: 180,
+        multiTarget: 'XAUUSD',
+        multiRows: [
+          { uid: 'm1', id: 'nfp', act: 220, fc: 170, prev: 180 },
+          { uid: 'm2', id: 'unemp', act: 4.0, fc: 4.1, prev: 4.1 },
+          { uid: 'm3', id: 'ahe-mom', act: 0.4, fc: 0.3, prev: 0.3 }
+        ],
+        lotMode: 'direct',
+        lotDir: 'BUY',
+        history: []
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+        if (Array.isArray(saved)) state.history = saved;
+      } catch (e) {}
+
+      function getInd(id) {
+        return INDICATORS.find(x => x.id === id) || INDICATORS[0];
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      function fmtNum(val, unit) {
+        if (val === '' || val === null || isNaN(Number(val))) return '-';
+        const n = Number(val);
+        if (unit === 'K') return n.toFixed(0);
+        if (unit === 'M' || unit === 'B') return n.toFixed(2).replace(/\.?0+$/, '');
+        if (unit === 'pts') return n.toFixed(1);
+        return n.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      function fmtSigned(val, unit) {
+        if (isNaN(val)) return '-';
+        const sign = val > 0 ? '+' : '';
+        return sign + fmtNum(val, unit) + (unit ? ' ' + unit : '');
+      }
+
+      // =========================================================================
+      // 4. MESIN PERHITUNGAN SINYAL
+      // =========================================================================
+      function evaluateSignal(ind, actVal, fcVal, prevVal, instSym) {
+        const inst = INSTRUMENTS[instSym] || INSTRUMENTS.XAUUSD;
+        if (actVal === '' || actVal === null || isNaN(Number(actVal))) {
+          return {
+            hasActual: false, usdScore: 0, instScore: 0,
+            verdict: 'WAIT', type: 'wait', usdLabel: 'USD Netral',
+            devFc: NaN, devPrev: NaN, zoneIndex: 2,
+            reason: 'Isi angka Actual terlebih dahulu untuk mendapatkan keputusan sinyal otomatis.'
+          };
+        }
+
+        const act = Number(actVal);
+        const fc = Number(fcVal) || 0;
+        const prev = Number(prevVal) || 0;
+        const devFc = act - fc;
+        const devPrev = act - prev;
+        const logicMult = ind.logic === 'inverse' ? -1 : 1;
+        const effDelta = devFc * logicMult;
+
+        const neutral = Math.max(0.001, Number(ind.neutral) || 0.1);
+        const strong = Math.max(neutral * 1.5, Number(ind.strong) || 0.3);
+
+        let usdScore = Math.round(Math.max(-100, Math.min(100, (effDelta / strong) * 80)));
+        if (Math.abs(devFc) <= neutral) {
+          usdScore = Math.round((effDelta / strong) * 18);
+        }
+
+        const instScore = usdScore * inst.usdRel;
+
+        let zoneIndex = 2;
+        if (devFc >= strong) zoneIndex = 0;
+        else if (devFc > neutral) zoneIndex = 1;
+        else if (devFc <= -strong) zoneIndex = 4;
+        else if (devFc < -neutral) zoneIndex = 3;
+
+        let verdict = 'WAIT';
+        let type = 'wait';
+        if (instScore >= 60) { verdict = 'STRONG BUY'; type = 'buy'; }
+        else if (instScore >= 25) { verdict = 'BUY'; type = 'buy'; }
+        else if (instScore <= -60) { verdict = 'STRONG SELL'; type = 'sell'; }
+        else if (instScore <= -25) { verdict = 'SELL'; type = 'sell'; }
+
+        let usdLabel = 'USD Netral';
+        if (usdScore >= 20) usdLabel = 'USD Bullish';
+        else if (usdScore <= -20) usdLabel = 'USD Bearish';
+
+        let reason;
+        if (zoneIndex === 2) {
+          reason = `Actual ${fmtNum(act, ind.unit)} mendekati Forecast ${fmtNum(fc, ind.unit)}, sehingga dampak USD netral dan disarankan WAIT.`;
+        } else {
+          const cmp = devFc > 0 ? 'di atas' : 'di bawah';
+          const inv = ind.logic === 'inverse' ? ' (indikator terbalik)' : '';
+          const usdWord = effDelta > 0 ? 'menguat' : 'melemah';
+          reason = `Actual ${cmp} Forecast sebesar ${fmtSigned(devFc, ind.unit)}${inv}, mendorong USD ${usdWord} sehingga ${inst.sym} mengarah ke ${verdict}.`;
+        }
+
+        return { hasActual: true, usdScore, instScore, verdict, type, usdLabel, devFc, devPrev, zoneIndex, reason };
+      }
+
+      // =========================================================================
+      // 5. RENDER TEMA, TAB & TAB 1
+      // =========================================================================
+      function applyTheme() {
+        const isDark = state.theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('themeToggle').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+        document.querySelectorAll('.tab-pane').forEach(p => {
+          p.classList.toggle('hidden', p.id !== 'tab-' + state.activeTab);
+        });
+        document.getElementById('badgeMultiCount').textContent = state.multiRows.length;
+        document.getElementById('badgeHistoryCount').textContent = state.history.length;
+      }
+
+      function renderImpactChips() {
+        document.querySelectorAll('#impactFilterGroup .chip').forEach(c => {
+          c.className = 'chip';
+          if (c.dataset.impact === state.impactFilter) {
+            if (state.impactFilter === 'High') c.classList.add('active-high');
+            else if (state.impactFilter === 'Medium') c.classList.add('active-medium');
+            else if (state.impactFilter === 'Low') c.classList.add('active-low');
+            else c.classList.add('active');
+          }
+        });
+      }
+
+      function renderNewsSelect() {
+        const sel = document.getElementById('newsSelect');
+        const list = INDICATORS.filter(x => state.impactFilter === 'All' || x.impact === state.impactFilter);
+        const groups = { High: [], Medium: [], Low: [] };
+        list.forEach(x => groups[x.impact].push(x));
+
+        let html = '';
+        ['High', 'Medium', 'Low'].forEach(lvl => {
+          if (groups[lvl].length) {
+            html += `<optgroup label="${lvl.toUpperCase()} IMPACT">`;
+            groups[lvl].forEach(x => {
+              const inv = x.logic === 'inverse' ? ' [Terbalik]' : '';
+              html += `<option value="${x.id}" ${x.id === state.selectedId ? 'selected' : ''}>${x.name} (${x.unit})${inv}</option>`;
+            });
+            html += '</optgroup>';
+          }
+        });
+        sel.innerHTML = html;
+
+        document.querySelectorAll('#popularChips .chip').forEach(ch => {
+          ch.classList.toggle('active', ch.dataset.id === state.selectedId);
+        });
+      }
+
+      function loadIndicatorValues(ind) {
+        state.act = ind.act;
+        state.fc = ind.fc;
+        state.prev = ind.prev;
+        document.getElementById('inpActual').value = ind.act;
+        document.getElementById('inpForecast').value = ind.fc;
+        document.getElementById('inpPrevious').value = ind.prev;
+
+        document.getElementById('unitActual').textContent = ind.unit;
+        document.getElementById('unitForecast').textContent = ind.unit;
+        document.getElementById('unitPrevious').textContent = ind.unit;
+        document.getElementById('activeUnitBadge').textContent = `Satuan: ${ind.unit}`;
+
+        const span = ind.strong * 2.5;
+        const slider = document.getElementById('actualSlider');
+        const min = Number((ind.fc - span).toFixed(3));
+        const max = Number((ind.fc + span).toFixed(3));
+        slider.min = min;
+        slider.max = max;
+        slider.step = ind.unit === 'K' ? 1 : (ind.unit === 'pts' ? 0.1 : 0.01);
+        slider.value = ind.act;
+        document.getElementById('sliderRangeText').textContent = `${fmtNum(min, ind.unit)} s/d ${fmtNum(max, ind.unit)} ${ind.unit}`;
+      }
+
+      function renderQuick() {
+        const ind = getInd(state.selectedId);
+        const inst = INSTRUMENTS[state.selectedInst];
+        const res = evaluateSignal(ind, state.act, state.fc, state.prev, state.selectedInst);
+
+        // Badges
+        const impBadge = document.getElementById('activeImpactBadge');
+        impBadge.textContent = ind.impact.toUpperCase();
+        impBadge.className = `badge badge-${ind.impact.toLowerCase()}`;
+
+        const logicBadge = document.getElementById('activeLogicBadge');
+        logicBadge.textContent = ind.logic === 'inverse' ? 'Terbalik (Rendah = USD Kuat)' : 'Normal (Tinggi = USD Kuat)';
+
+        // Signal Card
+        const card = document.getElementById('signalCard');
+        card.className = `signal-card sig-${res.type}`;
+        document.getElementById('sigInstBadge').textContent = inst.sym;
+        document.getElementById('sigNewsTitle').textContent = ind.name;
+
+        const usdBadge = document.getElementById('sigUsdDirBadge');
+        usdBadge.textContent = res.usdLabel;
+        usdBadge.className = res.usdScore >= 20 ? 'badge badge-buy' : (res.usdScore <= -20 ? 'badge badge-sell' : 'badge badge-neutral');
+
+        const verdictEl = document.getElementById('sigVerdict');
+        verdictEl.textContent = res.verdict;
+        verdictEl.className = `verdict-text text-${res.type}`;
+
+        const usdScoreEl = document.getElementById('sigUsdScore');
+        usdScoreEl.textContent = (res.usdScore > 0 ? '+' : '') + res.usdScore;
+        usdScoreEl.className = `mono ${res.usdScore >= 20 ? 'text-buy' : (res.usdScore <= -20 ? 'text-sell' : 'text-muted')}`;
+
+        document.getElementById('sigMeterPin').style.left = `${Math.max(4, Math.min(96, 50 + res.usdScore / 2))}%`;
+        document.getElementById('sigDevFc').textContent = fmtSigned(res.devFc, ind.unit);
+        document.getElementById('sigDevPrev').textContent = fmtSigned(res.devPrev, ind.unit);
+        document.getElementById('sigInstDir').textContent = res.verdict;
+        document.getElementById('sigInstDir').className = `metric-val text-${res.type}`;
+        document.getElementById('sigExplain').textContent = res.reason;
+
+        // Decision Matrix Table
+        const fc = Number(state.fc) || 0;
+        const n = ind.neutral;
+        const s = ind.strong;
+        const f = v => fmtNum(v, ind.unit) + (ind.unit ? ' ' + ind.unit : '');
+        document.getElementById('matrixFcLabel').textContent = `Acuan Forecast: ${f(fc)}`;
+        document.getElementById('matrixInstHead').textContent = `Aksi ${inst.sym}`;
+
+        const buyAbove = (ind.logic === 'normal' ? 1 : -1) * inst.usdRel > 0;
+        const rows = [
+          { cond: `Actual >= ${f(fc + s)}`, usd: ind.logic === 'normal' ? 'Bullish Kuat' : 'Bearish Kuat', act: buyAbove ? 'STRONG BUY' : 'STRONG SELL', type: buyAbove ? 'buy' : 'sell' },
+          { cond: `Actual > ${f(fc + n)}`, usd: ind.logic === 'normal' ? 'Bullish' : 'Bearish', act: buyAbove ? 'BUY' : 'SELL', type: buyAbove ? 'buy' : 'sell' },
+          { cond: `${f(fc - n)} s/d ${f(fc + n)}`, usd: 'Netral', act: 'WAIT', type: 'wait' },
+          { cond: `Actual < ${f(fc - n)}`, usd: ind.logic === 'normal' ? 'Bearish' : 'Bullish', act: buyAbove ? 'SELL' : 'BUY', type: buyAbove ? 'sell' : 'buy' },
+          { cond: `Actual <= ${f(fc - s)}`, usd: ind.logic === 'normal' ? 'Bearish Kuat' : 'Bullish Kuat', act: buyAbove ? 'STRONG SELL' : 'STRONG BUY', type: buyAbove ? 'sell' : 'buy' }
+        ];
+
+        document.getElementById('matrixBody').innerHTML = rows.map((r, i) => {
+          const isActive = res.hasActual && i === res.zoneIndex;
+          return `
+            <tr class="${isActive ? 'row-active' : ''}">
+              <td class="mono" style="font-weight:700;">${r.cond}</td>
+              <td>${r.usd}</td>
+              <td><span class="badge badge-${r.type}">${r.act}</span></td>
+              <td>${isActive ? '<span class="badge badge-accent">AKTIF</span>' : '<span class="text-muted">-</span>'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Note box
+        const corrDesc = ind.logic === 'inverse'
+          ? `<strong>${ind.name}</strong> adalah indikator <strong>terbalik</strong>: angka lebih rendah dari Forecast menandakan ekonomi AS kuat (USD Bullish), sehingga pair USD-quote seperti XAUUSD/EURUSD cenderung SELL.`
+          : `<strong>${ind.name}</strong> adalah indikator <strong>normal</strong>: angka lebih tinggi dari Forecast menandakan ekonomi AS kuat (USD Bullish), sehingga pair USD-quote seperti XAUUSD/EURUSD cenderung SELL.`;
+        document.getElementById('indicatorNoteBox').innerHTML = corrDesc + (ind.note ? ` <br><span class="text-gold">Catatan:</span> ${ind.note}` : '');
+
+        // Mini Grid Semua Instrumen
+        document.getElementById('allInstGrid').innerHTML = INST_ORDER.map(sym => {
+          const r = evaluateSignal(ind, state.act, state.fc, state.prev, sym);
+          return `
+            <button type="button" class="inst-card ${sym === state.selectedInst ? 'selected' : ''}" data-sym="${sym}">
+              <div class="inst-sym">
+                <span>${sym}</span>
+                <span class="text-muted" style="font-size:10px;font-weight:500;">${INSTRUMENTS[sym].label}</span>
+              </div>
+              <div class="inst-sig text-${r.type}">${r.verdict}</div>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('#allInstGrid .inst-card').forEach(card => {
+          card.addEventListener('click', () => {
+            state.selectedInst = card.dataset.sym;
+            document.getElementById('instSelect').value = state.selectedInst;
+            renderQuick();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 6. TAB 2: MULTI-NEWS (ACTUAL | FORECAST | PREVIOUS)
+      // =========================================================================
+      function renderMultiAddSelect() {
+        document.getElementById('multiAddSelect').innerHTML = INDICATORS.map(x => `<option value="${x.id}">${x.impact} — ${x.name}</option>`).join('');
+      }
+
+      function renderMultiTable() {
+        const tbody = document.getElementById('multiBody');
+        tbody.innerHTML = state.multiRows.map(row => {
+          const ind = getInd(row.id);
+          const w = IMPACT_WEIGHT[ind.impact];
+          const r = evaluateSignal(ind, row.act, row.fc, row.prev, state.multiTarget);
+          return `
+            <tr>
+              <td style="min-width:210px;">
+                <div style="font-weight:700;">${ind.name}</div>
+                <div class="row" style="gap:5px;margin-top:3px;">
+                  <span class="badge badge-${ind.impact.toLowerCase()}">${ind.impact}</span>
+                  <span class="mono text-muted" style="font-size:10px;">Bobot x${w} · ${ind.unit}</span>
+                </div>
+              </td>
+              <td class="col-actual num-right">
+                <input type="number" step="any" class="input mono num-right multi-inp" data-uid="${row.uid}" data-field="act" value="${row.act}" style="width:92px;border-color:var(--accent-border);" aria-label="Actual ${ind.name}" />
+              </td>
+              <td class="num-right">
+                <input type="number" step="any" class="input mono num-right multi-inp" data-uid="${row.uid}" data-field="fc" value="${row.fc}" style="width:92px;" aria-label="Forecast ${ind.name}" />
+              </td>
+              <td class="num-right">
+                <input type="number" step="any" class="input mono num-right multi-inp" data-uid="${row.uid}" data-field="prev" value="${row.prev}" style="width:92px;" aria-label="Previous ${ind.name}" />
+              </td>
+              <td><span class="badge badge-${r.type} multi-mini" data-uid="${row.uid}">${r.verdict}</span></td>
+              <td class="num-right"><button type="button" class="btn btn-xs btn-danger multi-del" data-uid="${row.uid}">Hapus</button></td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.multi-inp').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const row = state.multiRows.find(x => x.uid === inp.dataset.uid);
+            if (!row) return;
+            row[inp.dataset.field] = inp.value === '' ? '' : parseFloat(inp.value);
+            const r = evaluateSignal(getInd(row.id), row.act, row.fc, row.prev, state.multiTarget);
+            const mini = tbody.querySelector(`.multi-mini[data-uid="${row.uid}"]`);
+            if (mini) {
+              mini.textContent = r.verdict;
+              mini.className = `badge badge-${r.type} multi-mini`;
+            }
+            renderMultiSummary();
+          });
+        });
+
+        tbody.querySelectorAll('.multi-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.multiRows = state.multiRows.filter(x => x.uid !== btn.dataset.uid);
+            renderTabs();
+            renderMultiTable();
+          });
+        });
+
+        renderMultiSummary();
+      }
+
+      function renderMultiSummary() {
+        let totalW = 0, weightedUsd = 0, bullPower = 0, bearPower = 0;
+        let hmBull = 0, hmBear = 0;
+
+        state.multiRows.forEach(row => {
+          const ind = getInd(row.id);
+          const w = IMPACT_WEIGHT[ind.impact];
+          const r = evaluateSignal(ind, row.act, row.fc, row.prev, 'DXY');
+          if (!r.hasActual) return;
+          totalW += w;
+          weightedUsd += r.usdScore * w;
+          if (r.usdScore > 5) bullPower += Math.abs(r.usdScore) * w;
+          else if (r.usdScore < -5) bearPower += Math.abs(r.usdScore) * w;
+
+          if (ind.impact === 'High' || ind.impact === 'Medium') {
+            if (r.usdScore >= 20) hmBull++;
+            else if (r.usdScore <= -20) hmBear++;
+          }
+        });
+
+        const avgUsd = totalW ? Math.round(weightedUsd / totalW) : 0;
+        const target = INSTRUMENTS[state.multiTarget] || INSTRUMENTS.XAUUSD;
+        const instScore = avgUsd * target.usdRel;
+
+        let verdict = 'WAIT', type = 'wait';
+        if (instScore >= 60) { verdict = 'STRONG BUY'; type = 'buy'; }
+        else if (instScore >= 25) { verdict = 'BUY'; type = 'buy'; }
+        else if (instScore <= -60) { verdict = 'STRONG SELL'; type = 'sell'; }
+        else if (instScore <= -25) { verdict = 'SELL'; type = 'sell'; }
+
+        const vEl = document.getElementById('multiVerdict');
+        vEl.textContent = `${target.sym}: ${verdict}`;
+        vEl.className = `verdict-text text-${type}`;
+
+        const sEl = document.getElementById('multiScore');
+        sEl.textContent = (instScore > 0 ? '+' : '') + instScore;
+        sEl.className = `mono text-${type}`;
+
+        const sumPower = bullPower + bearPower;
+        const bearPct = sumPower > 0 ? Math.round((bearPower / sumPower) * 100) : 50;
+        const bullPct = 100 - bearPct;
+        document.getElementById('tugBearBar').style.width = bearPct + '%';
+        document.getElementById('tugBullBar').style.width = bullPct + '%';
+        document.getElementById('tugBearLabel').textContent = `Bearish USD: ${bearPct}%`;
+        document.getElementById('tugBullLabel').textContent = `Bullish USD: ${bullPct}%`;
+
+        document.getElementById('multiConflictBox').classList.toggle('hidden', !(hmBull > 0 && hmBear > 0));
+      }
+
+      // =========================================================================
+      // 7. TAB 3: KALKULATOR LOT, R:R & FIBONACCI
+      // =========================================================================
+      function renderLot() {
+        const sym = document.getElementById('lotInst').value;
+        const inst = INSTRUMENTS[sym] || INSTRUMENTS.XAUUSD;
+        const balance = Math.max(0, parseFloat(document.getElementById('lotBalance').value) || 0);
+        const riskPct = Math.max(0, parseFloat(document.getElementById('lotRisk').value) || 0);
+        const rr = Math.max(0.1, parseFloat(document.getElementById('lotRR').value) || 2);
+        const isBuy = state.lotDir === 'BUY';
+        const isFibo = state.lotMode === 'fibo';
+
+        document.getElementById('lotDirBuy').className = isBuy ? 'btn btn-buy' : 'btn';
+        document.getElementById('lotDirSell').className = !isBuy ? 'btn btn-sell' : 'btn';
+        document.querySelectorAll('[data-lotmode]').forEach(b => b.classList.toggle('active', b.dataset.lotmode === state.lotMode));
+        document.getElementById('directInputs').classList.toggle('hidden', isFibo);
+        document.getElementById('fiboInputs').classList.toggle('hidden', !isFibo);
+        document.getElementById('fiboSummaryBox').classList.toggle('hidden', !isFibo);
+
+        let entry = parseFloat(document.getElementById('lotEntry').value) || inst.ref;
+        let slPrice = parseFloat(document.getElementById('lotSlPrice').value) || (isBuy ? entry - (inst.isGold ? 15 : 25 * inst.pipSize) : entry + (inst.isGold ? 15 : 25 * inst.pipSize));
+        let fibo50 = null, fibo618 = null;
+
+        if (isFibo) {
+          const high = parseFloat(document.getElementById('fiboHigh').value) || inst.ref + (inst.isGold ? 20 : 40 * inst.pipSize);
+          const low = parseFloat(document.getElementById('fiboLow').value) || inst.ref - (inst.isGold ? 20 : 40 * inst.pipSize);
+          const range = Math.abs(high - low);
+          const lvl = parseFloat(document.getElementById('fiboLevel').value) || 0.5;
+          const buf = Math.max(0, parseFloat(document.getElementById('fiboBuffer').value) || 0);
+          const bufPrice = inst.isGold ? buf : buf * inst.pipSize;
+
+          if (isBuy) {
+            fibo50 = high - range * 0.5;
+            fibo618 = high - range * 0.618;
+            entry = lvl === 0.618 ? fibo618 : fibo50;
+            slPrice = low - bufPrice;
+          } else {
+            fibo50 = low + range * 0.5;
+            fibo618 = low + range * 0.618;
+            entry = lvl === 0.618 ? fibo618 : fibo50;
+            slPrice = high + bufPrice;
+          }
+
+          document.getElementById('outFibo50').textContent = fibo50.toFixed(inst.dec);
+          document.getElementById('outFibo618').textContent = fibo618.toFixed(inst.dec);
+        }
+
+        const slDelta = Math.max(inst.pipSize, Math.abs(entry - slPrice));
+        const slDist = inst.isGold ? slDelta : slDelta / inst.pipSize;
+        const tpDist = slDist * rr;
+        const tpPrice = isBuy ? entry + slDelta * rr : entry - slDelta * rr;
+
+        const riskUsd = balance * (riskPct / 100);
+        const profitUsd = riskUsd * rr;
+
+        // Nilai per 1.00 lot standar untuk 1 USD (Gold) atau 1 pip (Forex)
+        let pipValStd = 10;
+        if (inst.isGold) pipValStd = 100;
+        else if (sym === 'USDJPY') pipValStd = 1000 / Math.max(1, entry);
+        else if (sym === 'USDCHF' || sym === 'USDCAD') pipValStd = 10 / Math.max(0.1, entry);
+
+        const rawLot = slDist > 0 ? riskUsd / (slDist * pipValStd) : 0;
+        const unitLabel = inst.isGold ? '$' : ' pips';
+        const fmtDist = d => inst.isGold ? '$' + d.toFixed(2) : d.toFixed(1) + ' pips';
+
+        document.getElementById('outLotStd').textContent = rawLot.toFixed(2);
+        document.getElementById('outLotBreakdown').textContent = `Mini: ${(rawLot * 10).toFixed(2)} | Micro: ${(rawLot * 100).toFixed(1)}`;
+        document.getElementById('outRiskUsd').textContent = '$' + riskUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('outProfitUsd').textContent = '$' + profitUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('outSlDist').textContent = `SL: ${fmtDist(slDist)}`;
+        document.getElementById('outTpDist').textContent = `TP: ${fmtDist(tpDist)}`;
+        document.getElementById('outTpPrice').textContent = tpPrice.toFixed(inst.dec);
+        document.getElementById('outEntryPrice').textContent = `Entry: ${entry.toFixed(inst.dec)}`;
+        document.getElementById('ladderTag').textContent = `${sym} ${state.lotDir}`;
+
+        // Vertical Price Ladder (Proporsional)
+        const lines = [
+          { label: `TP (1:${rr})`, price: tpPrice, diff: `+${fmtDist(tpDist)}`, color: 'var(--buy)' },
+          { label: isFibo ? `ENTRY FIBO` : 'ENTRY', price: entry, diff: state.lotDir, color: 'var(--accent)' },
+          { label: 'STOP LOSS', price: slPrice, diff: `-${fmtDist(slDist)}`, color: 'var(--sell)' }
+        ];
+        if (isFibo && fibo50 !== null && fibo618 !== null) {
+          const otherLvl = Math.abs(entry - fibo50) < inst.pipSize ? { l: 'FIBO 0.618', p: fibo618 } : { l: 'FIBO 0.500', p: fibo50 };
+          lines.push({ label: otherLvl.l, price: otherLvl.p, diff: 'Ref', color: 'var(--gold)' });
+        }
+
+        const prices = lines.map(x => x.price);
+        const maxP = Math.max(...prices);
+        const minP = Math.min(...prices);
+        const rangeP = Math.max(inst.pipSize, maxP - minP);
+
+        const canvas = document.getElementById('ladderCanvas');
+        canvas.innerHTML = '<div class="ladder-axis"></div>' + lines.map(ln => {
+          const pct = ((maxP - ln.price) / rangeP) * 76 + 12; // 12% s/d 88%
+          return `
+            <div class="ladder-line" style="top:${pct}%;color:${ln.color};">
+              <div class="ladder-dot" style="background:${ln.color};"></div>
+              <div class="ladder-rule"></div>
+              <div class="ladder-pill">
+                <span>${ln.label}</span>
+                <span>${ln.price.toFixed(inst.dec)}</span>
+                <span style="opacity:0.8;font-size:10px;">${ln.diff}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 8. TAB 4: RIWAYAT SIMULASI (ACTUAL | FORECAST | PREVIOUS)
+      // =========================================================================
+      function renderHistory() {
+        const fImp = document.getElementById('histFilterImpact').value;
+        const fInst = document.getElementById('histFilterInst').value;
+        const list = state.history.filter(h =>
+          (fImp === 'All' || h.impact === fImp) &&
+          (fInst === 'All' || h.inst === fInst)
+        );
+        const tbody = document.getElementById('historyBody');
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;" class="text-muted">Belum ada riwayat simulasi tersimpan.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(h => `
+          <tr>
+            <td class="mono text-muted" style="font-size:11px;white-space:nowrap;">${h.time}</td>
+            <td style="font-weight:700;">${h.name}</td>
+            <td><span class="badge badge-${h.impact.toLowerCase()}">${h.impact}</span></td>
+            <td class="col-actual mono num-right">${h.act} ${h.unit}</td>
+            <td class="mono num-right">${h.fc} ${h.unit}</td>
+            <td class="mono num-right">${h.prev} ${h.unit}</td>
+            <td class="mono" style="font-weight:700;">${h.inst}</td>
+            <td><span class="badge badge-${h.type}">${h.verdict}</span></td>
+            <td class="mono num-right">${h.dev}</td>
+            <td class="num-right"><button type="button" class="btn btn-xs btn-danger hist-del" data-hid="${h.hid}">Hapus</button></td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.hist-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.history = state.history.filter(x => x.hid !== btn.dataset.hid);
+            localStorage.setItem(LS_HISTORY, JSON.stringify(state.history));
+            renderTabs();
+            renderHistory();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 9. EVENT BINDINGS & INISIALISASI
+      // =========================================================================
+      function bindEvents() {
+        document.getElementById('themeToggle').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          localStorage.setItem(LS_THEME, state.theme);
+          applyTheme();
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            renderTabs();
+            if (state.activeTab === 'multi') renderMultiTable();
+            if (state.activeTab === 'lot') renderLot();
+            if (state.activeTab === 'history') renderHistory();
+          });
+        });
+
+        // Filter Impact
+        document.querySelectorAll('#impactFilterGroup .chip').forEach(ch => {
+          ch.addEventListener('click', () => {
+            state.impactFilter = ch.dataset.impact;
+            renderImpactChips();
+            renderNewsSelect();
+          });
+        });
+
+        // News Select & Popular Chips
+        document.getElementById('newsSelect').addEventListener('change', e => {
+          state.selectedId = e.target.value;
+          loadIndicatorValues(getInd(state.selectedId));
+          renderNewsSelect();
+          renderQuick();
+        });
+        document.querySelectorAll('#popularChips .chip').forEach(ch => {
+          ch.addEventListener('click', () => {
+            state.selectedId = ch.dataset.id;
+            state.impactFilter = 'All';
+            renderImpactChips();
+            renderNewsSelect();
+            loadIndicatorValues(getInd(state.selectedId));
+            renderQuick();
+          });
+        });
+
+        document.getElementById('instSelect').addEventListener('change', e => {
+          state.selectedInst = e.target.value;
+          renderQuick();
+        });
+
+        // Input Langsung: Actual | Forecast | Previous
+        document.getElementById('inpActual').addEventListener('input', e => {
+          state.act = e.target.value;
+          if (e.target.value !== '') document.getElementById('actualSlider').value = e.target.value;
+          renderQuick();
+        });
+        document.getElementById('inpForecast').addEventListener('input', e => {
+          state.fc = e.target.value;
+          renderQuick();
+        });
+        document.getElementById('inpPrevious').addEventListener('input', e => {
+          state.prev = e.target.value;
+          renderQuick();
+        });
+        document.getElementById('actualSlider').addEventListener('input', e => {
+          state.act = parseFloat(e.target.value);
+          document.getElementById('inpActual').value = state.act;
+          renderQuick();
+        });
+
+        // Skenario Instan & Reset
+        document.querySelectorAll('.sc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ind = getInd(state.selectedId);
+            const fc = Number(state.fc) || 0;
+            const sc = btn.dataset.sc;
+            let val = fc;
+            if (sc === 'far-above') val = fc + ind.strong * 1.4;
+            else if (sc === 'above') val = fc + (ind.neutral + ind.strong) * 0.5;
+            else if (sc === 'below') val = fc - (ind.neutral + ind.strong) * 0.5;
+            else if (sc === 'far-below') val = fc - ind.strong * 1.4;
+            state.act = Number(val.toFixed(ind.unit === 'K' ? 0 : 2));
+            document.getElementById('inpActual').value = state.act;
+            document.getElementById('actualSlider').value = state.act;
+            renderQuick();
+          });
+        });
+
+        document.getElementById('btnResetDefault').addEventListener('click', () => {
+          loadIndicatorValues(getInd(state.selectedId));
+          renderQuick();
+        });
+
+        document.getElementById('btnSaveHistory').addEventListener('click', () => {
+          const ind = getInd(state.selectedId);
+          const res = evaluateSignal(ind, state.act, state.fc, state.prev, state.selectedInst);
+          state.history.unshift({
+            hid: 'h-' + Date.now(),
+            time: new Date().toLocaleString('id-ID', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+            name: ind.name,
+            impact: ind.impact,
+            unit: ind.unit,
+            act: state.act === '' ? '-' : state.act,
+            fc: state.fc,
+            prev: state.prev,
+            inst: state.selectedInst,
+            verdict: res.verdict,
+            type: res.type,
+            dev: fmtSigned(res.devFc, ind.unit)
+          });
+          localStorage.setItem(LS_HISTORY, JSON.stringify(state.history));
+          renderTabs();
+          toast('Simulasi disimpan ke Riwayat');
+        });
+
+        // Sinkron ke Tab 3
+        function syncTab1ToLot() {
+          const ind = getInd(state.selectedId);
+          const res = evaluateSignal(ind, state.act, state.fc, state.prev, state.selectedInst);
+          const target = state.selectedInst === 'DXY' ? 'XAUUSD' : state.selectedInst;
+          const inst = INSTRUMENTS[target];
+          document.getElementById('lotInst').value = target;
+          document.getElementById('lotEntry').value = inst.ref.toFixed(inst.dec);
+          const dir = res.instScore < 0 ? 'SELL' : 'BUY';
+          state.lotDir = dir;
+          const slDelta = inst.isGold ? 15 : 25 * inst.pipSize;
+          document.getElementById('lotSlPrice').value = (dir === 'BUY' ? inst.ref - slDelta : inst.ref + slDelta).toFixed(inst.dec);
+          state.activeTab = 'lot';
+          renderTabs();
+          renderLot();
+        }
+        document.getElementById('btnToLotTab').addEventListener('click', syncTab1ToLot);
+        document.getElementById('btnSyncFromTab1').addEventListener('click', syncTab1ToLot);
+
+        // Multi-News Presets
+        const BUNDLES = {
+          nfp: ['nfp', 'unemp', 'ahe-mom'],
+          cpi: ['cpi-yoy', 'core-cpi-mom', 'cpi-mom'],
+          ppi: ['ppi-mom', 'core-ppi-mom'],
+          'fomc-claims': ['fomc', 'claims']
+        };
+        document.querySelectorAll('.bundle-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.multiRows = (BUNDLES[btn.dataset.bundle] || []).map((id, idx) => {
+              const ind = getInd(id);
+              return { uid: 'm-' + Date.now() + '-' + idx, id, act: ind.act, fc: ind.fc, prev: ind.prev };
+            });
+            renderTabs();
+            renderMultiTable();
+          });
+        });
+        document.getElementById('multiTargetSelect').addEventListener('change', e => {
+          state.multiTarget = e.target.value;
+          renderMultiTable();
+        });
+        document.getElementById('btnMultiAdd').addEventListener('click', () => {
+          const ind = getInd(document.getElementById('multiAddSelect').value);
+          state.multiRows.push({ uid: 'm-' + Date.now(), id: ind.id, act: ind.act, fc: ind.fc, prev: ind.prev });
+          renderTabs();
+          renderMultiTable();
+        });
+
+        // Lot Calculator
+        document.querySelectorAll('[data-lotmode]').forEach(btn => {
+          btn.addEventListener('click', () => { state.lotMode = btn.dataset.lotmode; renderLot(); });
+        });
+        document.getElementById('lotDirBuy').addEventListener('click', () => { state.lotDir = 'BUY'; renderLot(); });
+        document.getElementById('lotDirSell').addEventListener('click', () => { state.lotDir = 'SELL'; renderLot(); });
+        document.querySelectorAll('.rr-btn').forEach(btn => {
+          btn.addEventListener('click', () => { document.getElementById('lotRR').value = btn.dataset.rr; renderLot(); });
+        });
+        ['lotInst', 'lotBalance', 'lotRisk', 'lotEntry', 'lotSlPrice', 'fiboHigh', 'fiboLow', 'fiboLevel', 'fiboBuffer', 'lotRR'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderLot);
+          document.getElementById(id).addEventListener('change', renderLot);
+        });
+
+        // History
+        document.getElementById('histFilterImpact').addEventListener('change', renderHistory);
+        document.getElementById('histFilterInst').addEventListener('change', renderHistory);
+        document.getElementById('btnClearHistory').addEventListener('click', () => {
+          state.history = [];
+          localStorage.setItem(LS_HISTORY, '[]');
+          renderTabs();
+          renderHistory();
+          toast('Semua riwayat dibersihkan');
+        });
+      }
+
+      // BOOT
+      applyTheme();
+      bindEvents();
+      renderTabs();
+      renderImpactChips();
+      renderNewsSelect();
+      renderMultiAddSelect();
+      loadIndicatorValues(getInd(state.selectedId));
+      renderQuick();
+      renderLot();
+    })();
+  </script>
+</body>
+</html>

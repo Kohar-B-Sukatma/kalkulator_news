@@ -1343,7 +1343,7 @@
       //        'inverse' (Actual < Forecast = Bullish USD)
       // =========================================================================
       const INDICATORS = [
-        // HIGH IMPACT (15)
+        // HIGH IMPACT (16)
         { id: 'nfp', name: 'Non-Farm Payrolls (NFP)', impact: 'High', unit: 'K', logic: 'normal', act: 220, fc: 170, prev: 180, neutral: 15, strong: 50 },
         { id: 'cpi-mom', name: 'CPI MoM', impact: 'High', unit: '%', logic: 'normal', act: 0.4, fc: 0.3, prev: 0.2, neutral: 0.05, strong: 0.15 },
         { id: 'cpi-yoy', name: 'CPI YoY', impact: 'High', unit: '%', logic: 'normal', act: 2.9, fc: 2.7, prev: 2.7, neutral: 0.1, strong: 0.25 },
@@ -1359,8 +1359,9 @@
         { id: 'ism-mfg', name: 'ISM Manufacturing PMI', impact: 'High', unit: 'pts', logic: 'normal', act: 51.2, fc: 50.0, prev: 49.5, neutral: 0.4, strong: 1.2 },
         { id: 'ism-svc', name: 'ISM Services PMI', impact: 'High', unit: 'pts', logic: 'normal', act: 53.6, fc: 52.3, prev: 52.0, neutral: 0.4, strong: 1.2 },
         { id: 'gdp', name: 'Advance GDP QoQ', impact: 'High', unit: '%', logic: 'normal', act: 2.6, fc: 2.1, prev: 2.3, neutral: 0.2, strong: 0.5 },
+        { id: 'core-pce-yoy', name: 'Core PCE Price Index YoY', impact: 'High', unit: '%', logic: 'normal', act: 3.4, fc: 3.4, prev: 3.3, neutral: 0.05, strong: 0.15 },
 
-        // MEDIUM IMPACT (9)
+        // MEDIUM IMPACT (13)
         { id: 'adp', name: 'ADP Non-Farm Employment', impact: 'Medium', unit: 'K', logic: 'normal', act: 175, fc: 145, prev: 150, neutral: 15, strong: 40 },
         { id: 'claims', name: 'Initial Jobless Claims', impact: 'Medium', unit: 'K', logic: 'inverse', act: 205, fc: 222, prev: 220, neutral: 8, strong: 20 },
         { id: 'jolts', name: 'JOLTS Job Openings', impact: 'Medium', unit: 'M', logic: 'normal', act: 7.9, fc: 7.5, prev: 7.6, neutral: 0.15, strong: 0.4 },
@@ -1370,13 +1371,20 @@
         { id: 'durable', name: 'Durable Goods Orders MoM', impact: 'Medium', unit: '%', logic: 'normal', act: 0.9, fc: 0.3, prev: 0.5, neutral: 0.2, strong: 0.6 },
         { id: 'existing-home', name: 'Existing Home Sales', impact: 'Medium', unit: 'M', logic: 'normal', act: 4.2, fc: 4.05, prev: 4.0, neutral: 0.08, strong: 0.2 },
         { id: 'new-home', name: 'New Home Sales', impact: 'Medium', unit: 'K', logic: 'normal', act: 690, fc: 660, prev: 650, neutral: 15, strong: 40 },
+        { id: 'durable-ex-transp', name: 'Durable Goods Orders Ex Transp MoM', impact: 'Medium', unit: '%', logic: 'normal', act: 0.5, fc: 0.5, prev: 0.5, neutral: 0.15, strong: 0.45 },
+        { id: 'durable-ex-defense', name: 'Durable Goods Orders ex Defense MoM', impact: 'Medium', unit: '%', logic: 'normal', act: 0.2, fc: 0.2, prev: 0.4, neutral: 0.15, strong: 0.65 },
+        { id: 'personal-income', name: 'Personal Income MoM', impact: 'Medium', unit: '%', logic: 'normal', act: 0.3, fc: 0.3, prev: 0.7, neutral: 0.05, strong: 0.25 },
+        { id: 'personal-spending', name: 'Personal Spending MoM', impact: 'Medium', unit: '%', logic: 'normal', act: 0.3, fc: 0.3, prev: 0.3, neutral: 0.05, strong: 0.25 },
 
-        // LOW IMPACT (5)
+        // LOW IMPACT (8)
         { id: 'housing-starts', name: 'Housing Starts', impact: 'Low', unit: 'M', logic: 'normal', act: 1.42, fc: 1.36, prev: 1.35, neutral: 0.03, strong: 0.08 },
         { id: 'building-permits', name: 'Building Permits', impact: 'Low', unit: 'M', logic: 'normal', act: 1.50, fc: 1.46, prev: 1.45, neutral: 0.02, strong: 0.06 },
         { id: 'factory-orders', name: 'Factory Orders', impact: 'Low', unit: '%', logic: 'normal', act: 0.6, fc: 0.3, prev: 0.2, neutral: 0.15, strong: 0.4 },
         { id: 'trade-balance', name: 'Trade Balance', impact: 'Low', unit: 'B', logic: 'normal', act: -68.0, fc: -72.0, prev: -73.5, neutral: 1.5, strong: 4.0 },
-        { id: 'wholesale', name: 'Wholesale Inventories', impact: 'Low', unit: '%', logic: 'normal', act: 0.3, fc: 0.1, prev: 0.1, neutral: 0.1, strong: 0.3 }
+        { id: 'wholesale', name: 'Wholesale Inventories', impact: 'Low', unit: '%', logic: 'normal', act: 0.3, fc: 0.1, prev: 0.1, neutral: 0.1, strong: 0.3 },
+        { id: 'cont-claims', name: 'Continuing Jobless Claims', impact: 'Low', unit: 'K', logic: 'inverse', act: 1695, fc: 1695, prev: 1683, neutral: 10, strong: 35 },
+        { id: 'claims-4w', name: 'Jobless Claims 4-week Average', impact: 'Low', unit: 'K', logic: 'inverse', act: 186, fc: 186, prev: 187, neutral: 3, strong: 10 },
+        { id: 'new-home-mom', name: 'New Home Sales MoM', impact: 'Low', unit: '%', logic: 'normal', act: -5.8, fc: -5.8, prev: 14.2, neutral: 2, strong: 7 }
       ];
 
       // =========================================================================
